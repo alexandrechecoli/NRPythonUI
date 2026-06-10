@@ -387,12 +387,48 @@ def preenche_dados_demanda(dic_ui_widgets, dic_ui_data):
     dic_ui_data["data_fim_val"]     = data_fi.date()
     dic_ui_data["Num_turnos"]      = int(dic_ui_widgets["widgets"]["in_turnos"].get())
 
-def atualiza_painel_json(dic_ui_widgets, dic_ui_data):
-    json_input = criar_json(dic_ui_data)
-    dic_ui_widgets["widgets"]["texto_resultado_json"].delete("1.0", "end")
-    dic_ui_widgets["widgets"]["texto_resultado_json"].insert("1.0", json.dumps(json_input, indent=4))
-    #dic_ui_widgets["widgets"]["texto_resultado_json"].configure(state="disabled")
+def executar_solver_real():
+    pasta_saida = entrada_pasta.get()
+    if not os.path.isdir(pasta_saida):
+        mostrar_mensagem("Erro", "Selecione uma pasta válida.")
+        return
 
+    dados = gerar_dados_json()
+    if not dados:
+        mostrar_mensagem("Erro", "Dados incompletos.")
+        return
+
+    tmp = os.path.join(tempfile.gettempdir(), f"escala_{datetime.datetime.now().strftime('%H%M%S')}.json")
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(dados, f, indent=4)
+
+    btn_executar.configure(state = "disabled", text="Otimizando...")
+    spinner = abrir_spinner()
+    resultado = {"erro": None}
+
+    def rodar_solver():
+        try:
+            optimize_nurse_scheduling(tmp, pasta_saida)
+        except Exception as e:
+            resultado["erro"] = str(e)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            app.event_generate("<<SolverConcluido>>")
+
+    def ao_concluir(event):
+        try:
+            spinner.destroy()
+        except Exception:
+            pass
+        btn_executar.configure(state="normal", text="Executar Solver e Mostrar Resultados")
+        if resultado["erro"]:
+            mostrar_mensagem("Erro Solver", resultado["erro"])
+        else:
+            exibir_resultados_na_tela(pasta_saida)
+
+    app.bind("<<SolverConcluido>>", ao_concluir)
+    threading.Thread(target=rodar_solver, daemon=True).start()
 # Debug ####
 def teste_rafa(dic_ui_widgets, dic_ui_data):
     print("Teste Rafa")

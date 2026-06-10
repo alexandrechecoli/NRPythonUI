@@ -2,12 +2,16 @@
 - Validação do JSON intermediario no json_parser.py
 - Validação do JSON completo
 - Conexão com a função de otimização - é o mesmo JSON que estavamos usando?
-
+- Colocar funções de otimização em arquivo separado
 
 # LEO
-- conexão com o banco de dados e coleta de dados de configuração iniciais (main e database.py)
+- Conexão com o banco de dados e coleta de dados de configuração iniciais (main e database.py)
 - 
 
 
-# ALEXANDRE
+# Outros
 - Menubar lateral
+ - https://www.youtube.com/watch?v=S4rwZAk4eBg
+ - https://www.youtube.com/watch?v=hnZqntUpAc4
+ - Aba para inserção/ alterar dados de enfermeiras -  abrir nova tela
+ - 

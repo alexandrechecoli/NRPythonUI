@@ -30,7 +30,6 @@ def init_ui(dic_ui_widgets, dic_ui_data):
     main_frame = ctk.CTkFrame(app)
     main_frame.pack(fill="both", expand=True, padx=10, pady=10)
 
-    build_menu(dic_ui_widgets, dic_ui_data) # Cria o menu da aplicação (Arquivo, Editar, etc)
     # Left frame
     left_frame = ctk.CTkFrame(main_frame, width=450)
     left_frame.pack(side="left", fill="y", padx=10, pady=10)
@@ -64,18 +63,6 @@ def init_ui(dic_ui_widgets, dic_ui_data):
     #botao = ctk.CTkButton( app, text = "Adicionar", command = lambda: adicionar_enfermeira(dic_ui_widgets))
     #botao.pack()
     return app
-
-def build_menu(dic_ui_widgets, dic_ui_data):
-    menu_bar = ctk.CTkMenu(dic_ui_widgets["widgets"]["app"])
-    dic_ui_widgets["widgets"]["app"].configure(menu=menu_bar)
-
-    file_menu = ctk.CTkMenu(menu_bar, tearoff=0)
-    file_menu.add_command(label="Novo", command=lambda: print("Novo"))
-    file_menu.add_command(label="Abrir", command=lambda: print("Abrir"))
-    file_menu.add_command(label="Salvar", command=lambda: print("Salvar"))
-    file_menu.add_separator()
-    file_menu.add_command(label="Sair", command=dic_ui_widgets["widgets"]["app"].quit)
-    menu_bar.add_cascade(label="Arquivo", menu=file_menu)
 
 # Painel da esquerda: onde ficam os campos de entrada e botões de ação
 def build_left_panel(dic_ui_widgets, dic_ui_data):
