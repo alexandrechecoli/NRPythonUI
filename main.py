@@ -9,5 +9,5 @@ if __name__ == "__main__":
 
     #dic_config = 
     app            = init_ui(dic_ui_widgets, dic_ui_data) # Constrói a interface usando os dados do dic_ui_data e retorna a janela principal (app)
-
     app.mainloop()
+   

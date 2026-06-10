@@ -236,7 +236,7 @@ def atualizar_lista_ui(dic_ui_widgets, dic_ui_data):
         ctk.CTkButton(f, text="Remover", width=60, fg_color="red", command=lambda i=index: [dic_ui_data["dados_enfermeiras"].pop(i), atualizar_lista_ui(dic_ui_widgets, dic_ui_data), atualiza_painel_json(dic_ui_widgets, dic_ui_data)]).pack(side="right", padx=5)
         ctk.CTkButton(f, text="Editar", width=60, command=lambda i=index: abrir_popup_enfermeira(dic_ui_widgets, dic_ui_data,'editar', i)).pack(side="right", padx=5)
 
-def salvar_demanda(dic_ui_widgets,dic_ui_data,entradas, popup):
+def salvar_demanda(dic_ui_widgets, dic_ui_data,entradas, popup):
     novos_dados, dados_validos = [], True
     for linha in entradas:
         valores_linha = []
@@ -387,48 +387,14 @@ def preenche_dados_demanda(dic_ui_widgets, dic_ui_data):
     dic_ui_data["data_fim_val"]     = data_fi.date()
     dic_ui_data["Num_turnos"]      = int(dic_ui_widgets["widgets"]["in_turnos"].get())
 
-def executar_solver_real():
-    pasta_saida = entrada_pasta.get()
-    if not os.path.isdir(pasta_saida):
-        mostrar_mensagem("Erro", "Selecione uma pasta válida.")
-        return
+def atualiza_painel_json(dic_ui_widgets, dic_ui_data):
+    input_json = criar_json(dic_ui_data)
+    dic_ui_widgets["widgets"]["texto_resultado_json"].delete("1.0", "end")
+    if input_json: dic_ui_widgets["widgets"]["texto_resultado_json"].insert("1.0", json.dumps(input_json, indent=4))
+    else: dic_ui_widgets["widgets"]["texto_resultado_json"].insert("1.0", "Aguardando o preenchimento de todos os dados globais...")
+    pass
 
-    dados = gerar_dados_json()
-    if not dados:
-        mostrar_mensagem("Erro", "Dados incompletos.")
-        return
 
-    tmp = os.path.join(tempfile.gettempdir(), f"escala_{datetime.datetime.now().strftime('%H%M%S')}.json")
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(dados, f, indent=4)
-
-    btn_executar.configure(state = "disabled", text="Otimizando...")
-    spinner = abrir_spinner()
-    resultado = {"erro": None}
-
-    def rodar_solver():
-        try:
-            optimize_nurse_scheduling(tmp, pasta_saida)
-        except Exception as e:
-            resultado["erro"] = str(e)
-        finally:
-            if os.path.exists(tmp):
-                os.remove(tmp)
-            app.event_generate("<<SolverConcluido>>")
-
-    def ao_concluir(event):
-        try:
-            spinner.destroy()
-        except Exception:
-            pass
-        btn_executar.configure(state="normal", text="Executar Solver e Mostrar Resultados")
-        if resultado["erro"]:
-            mostrar_mensagem("Erro Solver", resultado["erro"])
-        else:
-            exibir_resultados_na_tela(pasta_saida)
-
-    app.bind("<<SolverConcluido>>", ao_concluir)
-    threading.Thread(target=rodar_solver, daemon=True).start()
 # Debug ####
 def teste_rafa(dic_ui_widgets, dic_ui_data):
     print("Teste Rafa")
